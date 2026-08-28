@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Struktur Kelas — XII IPA 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F4EEDF;
+    --cream-soft:#EAE0C8;
+    --cream-card:#FBF8F0;
+    --orange:#D9731F;
+    --orange-deep:#B85A16;
+    --orange-soft:#F3D9BC;
+    --ink:#2B2118;
+    --ink-muted:#7A6A57;
+    --card-bg:#FBF8F0;
+    --card-border:rgba(43,33,24,0.13);
+    --display:'Cinzel',serif;
+    --body:'Plus Jakarta Sans',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:var(--body);
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  ::selection{background:var(--orange);color:var(--cream);}
+
+  .noise{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0.025;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+  main,header,footer{position:relative;z-index:3;}
+
+  /* ===== NAV ===== */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;justify-content:space-between;align-items:center;
+    padding:18px 6vw;backdrop-filter:blur(14px);
+    background:rgba(244,238,223,0.75);border-bottom:1px solid var(--card-border);
+  }
+  .brand{font-family:var(--display);font-size:1.05rem;letter-spacing:0.06em;color:var(--orange-deep);}
+  .navlinks{display:flex;gap:28px;font-size:0.82rem;color:var(--ink-muted);}
+  .navlinks a{color:inherit;text-decoration:none;transition:color .25s;}
+  .navlinks a:hover{color:var(--orange-deep);}
+
+  section{padding:140px 6vw 120px;max-width:1180px;margin:0 auto;}
+  .sec-head{margin-bottom:60px;}
+  .sec-eyebrow{font-family:var(--mono);font-size:0.72rem;letter-spacing:0.2em;color:var(--orange-deep);text-transform:uppercase;}
+  .sec-title{font-family:var(--display);font-size:clamp(1.7rem,3.4vw,2.6rem);margin-top:10px;font-weight:600;color:var(--ink);}
+  .sec-desc{color:var(--ink-muted);max-width:560px;margin-top:14px;line-height:1.65;font-size:0.96rem;}
+
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* ===== ORG CHART ===== */
+  .org{display:flex;flex-direction:column;align-items:center;gap:0;}
+  .org-row{display:flex;justify-content:center;gap:40px;position:relative;flex-wrap:wrap;}
+  .org-node{
+    background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;
+    padding:18px 22px;text-align:center;min-width:150px;
+    position:relative;transition:transform .3s, box-shadow .3s, border-color .3s;
+  }
+  .org-node:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:0 12px 30px rgba(217,115,31,0.15);}
+  .org-node .role{font-family:var(--mono);font-size:0.62rem;letter-spacing:0.12em;color:var(--orange-deep);text-transform:uppercase;}
+  .org-node .name{font-weight:700;margin-top:6px;font-size:0.95rem;color:var(--ink);line-height:1.3;overflow-wrap:break-word;}
+  .org-node.tier1{border-color:rgba(217,115,31,0.4);}
+  .org-node.tier1 .role{color:var(--orange-deep);}
+  #org-inti.org-row{align-items:stretch;}
+  #org-inti .org-node{width:170px;min-width:170px;max-width:170px;}
+  #org-inti .org-node .name{font-size:0.86rem;}
+  .connector{width:2px;height:36px;background:linear-gradient(180deg,var(--orange),transparent);position:relative;overflow:hidden;}
+  .connector::after{
+    content:'';position:absolute;top:-100%;left:0;width:100%;height:100%;
+    background:linear-gradient(180deg,transparent,var(--orange-deep),transparent);
+    animation:pulseDown 2.4s linear infinite;
+  }
+  @keyframes pulseDown{0%{top:-100%;}100%{top:100%;}}
+  .branch{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;position:relative;}
+  .branch::before{
+    content:'';position:absolute;top:-36px;left:0;right:0;height:1px;
+    background:var(--card-border);
+  }
+  .branch .org-node::before{
+    content:'';position:absolute;top:-36px;left:50%;width:1px;height:36px;
+    background:var(--card-border);
+  }
+  .org-sublabel{
+    font-family:var(--mono);font-size:0.68rem;letter-spacing:0.15em;text-transform:uppercase;
+    color:var(--ink-muted);margin-top:18px;margin-bottom:22px;
+  }
+  .org-anggota-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px;
+    width:100%;max-width:900px;
+  }
+  .org-mini{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    padding:10px 6px;border-radius:14px;transition:transform .25s,background .25s;
+  }
+  .org-mini:hover{transform:translateY(-3px);background:var(--cream-soft);}
+  .org-mini .org-photo{width:44px;height:44px;margin-bottom:8px;}
+  .org-mini .name{font-size:0.72rem;font-weight:600;line-height:1.3;color:var(--ink);}
+
+  /* ===== JADWAL PIKET ===== */
+  .piket-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;}
+  .piket-card{
+    background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;
+    padding:22px;transition:transform .3s,border-color .3s,box-shadow .3s;position:relative;
+  }
+  .piket-card:hover{transform:translateY(-5px);}
+  .piket-day{font-family:var(--display);font-size:1.02rem;font-weight:600;margin-bottom:4px;color:var(--ink);}
+  .piket-date{font-family:var(--mono);font-size:0.68rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.08em;}
+  .piket-names{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:8px;}
+  .piket-names li{
+    font-size:0.85rem;color:var(--ink-muted);padding-left:14px;position:relative;
+  }
+  .piket-names li::before{
+    content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;
+    background:var(--ink-muted);
+  }
+  .piket-card.today{
+    border-color:var(--orange);box-shadow:0 14px 34px rgba(217,115,31,0.16);
+    background:var(--orange-soft);
+  }
+  .piket-card.today .piket-date{color:var(--orange-deep);}
+  .piket-card.today .piket-names li{color:var(--ink);}
+  .piket-card.today .piket-names li::before{background:var(--orange-deep);}
+  .today-tag{
+    position:absolute;top:-11px;right:18px;background:var(--orange);color:var(--cream);
+    font-family:var(--mono);font-size:0.62rem;font-weight:700;letter-spacing:0.05em;
+    padding:4px 10px;border-radius:999px;text-transform:uppercase;
+  }
+
+  /* ===== SKILL SECTION ===== */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px;}
+  .filter-btn{
+    font-family:var(--mono);font-size:0.72rem;letter-spacing:0.05em;
+    padding:9px 16px;border-radius:999px;border:1px solid var(--card-border);
+    background:transparent;color:var(--ink-muted);cursor:pointer;transition:all .25s;
+  }
+  .filter-btn:hover{color:var(--orange-deep);border-color:var(--orange);}
+  .filter-btn.active{background:var(--orange);border-color:var(--orange);color:var(--cream);font-weight:600;}
+  .search{
+    width:100%;max-width:280px;margin-left:auto;padding:9px 14px;border-radius:999px;
+    background:var(--cream-card);border:1px solid var(--card-border);color:var(--ink);
+    font-family:var(--body);font-size:0.85rem;
+  }
+  .search::placeholder{color:var(--ink-muted);}
+  .filters-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:34px;}
+
+  .student-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;}
+  .student-card{
+    background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:22px;
+    transition:transform .3s,border-color .3s;
+  }
+  .student-card:hover{transform:translateY(-5px);border-color:var(--orange);}
+  .student-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .avatar{
+    width:46px;height:46px;border-radius:50%;flex-shrink:0;overflow:hidden;
+    border:1.5px solid var(--card-border);background:var(--cream-soft);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+  .org-photo{
+    width:52px;height:52px;border-radius:50%;overflow:hidden;margin:0 auto 10px;
+    border:1.5px solid var(--card-border);background:var(--cream-soft);
+  }
+  .org-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .student-name{font-weight:700;font-size:0.95rem;color:var(--ink);}
+  .student-role{font-family:var(--mono);font-size:0.66rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em;}
+  .info-list{margin-top:4px;}
+  .info-row{display:flex;justify-content:space-between;gap:10px;font-size:0.82rem;
+    color:var(--ink-muted);padding:8px 0;border-bottom:1px solid var(--card-border);}
+  .info-row:last-child{border-bottom:none;}
+  .info-row .val{color:var(--ink);font-weight:600;text-align:right;}
+  .name-empty{color:var(--ink-muted);font-style:italic;font-weight:500;}
+
+  /* ===== PLAYLIST KELAS ===== */
+  .song-card{
+    background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:22px;
+    transition:transform .3s,border-color .3s,box-shadow .3s;
+  }
+  .song-card:hover{border-color:var(--orange);}
+  .song-card.playing{border-color:var(--orange);box-shadow:0 12px 30px rgba(217,115,31,0.15);}
+  .song-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+  .song-btn{
+    width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+    background:var(--cream-card);border:1px solid var(--card-border);border-radius:14px;
+    padding:12px 14px;cursor:pointer;font-family:var(--body);transition:border-color .25s,background .25s;
+  }
+  .song-btn:hover{border-color:var(--orange);}
+  .song-btn:disabled{cursor:not-allowed;opacity:0.55;}
+  .song-icon{
+    flex-shrink:0;width:34px;height:34px;border-radius:50%;background:var(--orange);color:var(--cream);
+    display:flex;align-items:center;justify-content:center;font-size:0.75rem;
+  }
+  .song-info{display:flex;flex-direction:column;min-width:0;}
+  .song-title{font-weight:700;font-size:0.9rem;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .song-title.empty{font-style:italic;font-weight:500;color:var(--ink-muted);}
+  .song-artist{font-family:var(--mono);font-size:0.68rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);} 20%{transform:translateX(-4px);} 40%{transform:translateX(4px);}
+    60%{transform:translateX(-3px);} 80%{transform:translateX(3px);}
+  }
+  .song-btn.shake{animation:shake .35s ease;}
+
+  .credit-card{
+    background:var(--card-bg);border:1px solid var(--card-border);border-radius:18px;padding:22px;
+    transition:transform .3s,border-color .3s;
+  }
+  .credit-card:hover{transform:translateY(-5px);border-color:var(--orange);}
+  .credit-desc{color:var(--ink-muted);font-size:0.85rem;line-height:1.6;margin-top:2px;}
+
+  footer{
+    padding:60px 6vw 40px;text-align:center;color:var(--ink-muted);
+    font-size:0.8rem;border-top:1px solid var(--card-border);
+  }
+  footer .brand{font-size:0.85rem;display:block;margin-bottom:8px;}
+
+  @media(max-width:640px){
+    section{padding:80px 6vw;}
+    .navlinks{display:none;}
+    .search{margin-left:0;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+
+  /* ===== MODAL PROFIL SISWA ===== */
+  .org-node, .org-mini{cursor:pointer;}
+  .song-top{cursor:pointer;}
+  .profile-overlay{
+    position:fixed;inset:0;z-index:100;background:rgba(43,33,24,0.45);
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .profile-overlay.open{opacity:1;pointer-events:auto;}
+  .profile-modal{
+    background:var(--cream-card);border:1px solid var(--card-border);border-radius:22px;
+    padding:36px 30px;max-width:340px;width:100%;text-align:center;position:relative;
+    transform:translateY(14px);transition:transform .25s ease;
+    box-shadow:0 24px 60px rgba(43,33,24,0.25);
+  }
+  .profile-overlay.open .profile-modal{transform:translateY(0);}
+  .profile-close{
+    position:absolute;top:14px;right:16px;background:none;border:none;
+    font-size:1.2rem;color:var(--ink-muted);cursor:pointer;line-height:1;
+  }
+  .profile-close:hover{color:var(--orange-deep);}
+  .profile-photo{width:84px;height:84px;border-radius:50%;overflow:hidden;margin:0 auto 16px;
+    border:2px solid var(--orange-soft);background:var(--cream-soft);}
+  .profile-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .profile-name{font-family:var(--display);font-size:1.2rem;font-weight:600;color:var(--ink);}
+  .profile-role{font-family:var(--mono);font-size:0.68rem;letter-spacing:0.1em;color:var(--orange-deep);
+    text-transform:uppercase;margin-top:4px;}
+  .profile-fields{margin-top:20px;text-align:left;display:flex;flex-direction:column;gap:12px;}
+  .profile-field .label{font-family:var(--mono);font-size:0.64rem;letter-spacing:0.12em;
+    text-transform:uppercase;color:var(--ink-muted);}
+  .profile-field .value{font-size:0.95rem;color:var(--ink);margin-top:2px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<nav>
+  <div class="brand">XII.4</div>
+  <div class="navlinks">
+    <a href="sambutan-kelas.html">Beranda</a>
+    <a href="#struktur">Struktur</a>
+    <a href="#piket">Piket</a>
+    <a href="#skill">Playlist Kelas</a>
+    <a href="#kredit">Kredit</a>
+  </div>
+</nav>
+
+<main>
+
+  <section id="struktur">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Bagian 01</div>
+      <h2 class="sec-title">Struktur Organisasi</h2>
+      <p class="sec-desc">Alur komando kelas — siapa bertanggung jawab ke siapa, dan anggota kelas.</p>
+    </div>
+
+    <div class="org reveal">
+      <div class="org-row" id="org-wali"></div>
+      <div class="connector"></div>
+      <div class="org-row" id="org-ketua"></div>
+      <div class="connector"></div>
+      <div class="org-row branch" id="org-inti" style="margin-top:16px;"></div>
+      <div class="connector" style="margin-top:52px;"></div>
+      <div class="org-row" id="org-dev" style="margin-top:16px;"></div>
+      <div class="connector" style="margin-top:52px;"></div>
+      <div class="org-sublabel">Anggota Kelas</div>
+      <div class="org-anggota-grid" id="org-anggota"></div>
+    </div>
+  </section>
+
+  <section id="piket">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Bagian 02</div>
+      <h2 class="sec-title">Jadwal Piket Kelas</h2>
+      <p class="sec-desc">Rotasi piket harian, Senin sampai Sabtu. Hari yang sedang berjalan otomatis menyala.</p>
+    </div>
+    <div class="piket-grid reveal" id="piketGrid"></div>
+  </section>
+
+  <section id="skill">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Bagian 03</div>
+      <h2 class="sec-title">Playlist Kelas</h2>
+      <p class="sec-desc">Lagu favorit tiap siswa — klik tombol play buat dengerin.</p>
+    </div>
+
+    <div class="filters-row reveal">
+      <input class="search" id="search" type="text" placeholder="Cari nama murid…" style="margin-left:0;">
+    </div>
+
+    <div class="student-grid reveal" id="grid"></div>
+  </section>
+
+  <section id="kredit">
+    <div class="sec-head reveal">
+      <div class="sec-eyebrow">Bagian 04</div>
+      <h2 class="sec-title">Di Balik Layar</h2>
+      <p class="sec-desc">Website ini gak muncul sendiri — ini yang menyusun, mendesain, dan merawatnya.</p>
+    </div>
+    <div class="student-grid reveal" id="creditGrid"></div>
+  </section>
+</main>
+
+<footer>
+  <span class="brand">XII.4 · SMAN 14 MAKASSAR</span>
+  Dibuat untuk keperluan dokumentasi kelas.
+</footer>
+
+<div class="profile-overlay" id="profileOverlay">
+  <div class="profile-modal">
+    <button class="profile-close" id="profileClose">✕</button>
+    <div class="profile-photo"><img id="profilePhoto" src="" alt=""></div>
+    <div class="profile-name" id="profileName"></div>
+    <div class="profile-role" id="profileRole"></div>
+    <div class="profile-fields">
+      <div class="profile-field"><div class="label">Nama</div><div class="value" id="profileFieldName"></div></div>
+      <div class="profile-field"><div class="label">Usia</div><div class="value" id="profileFieldUsia"></div></div>
+      <div class="profile-field"><div class="label" id="profileFieldCitaLabel">Cita-cita</div><div class="value" id="profileFieldCita"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- DATA ----------
+  // foto: isi dengan path/URL foto asli (mis. "foto/nama.jpg") kalau sudah ada, biarkan "" kalau belum.
+  // name: biarkan "" untuk siswa yang datanya belum diisi.
+  const students = [
+    {name:"Nurahmatika Widagdo", role:"Ketua Kelas", usia:18, cita:"Diplomat", foto:"", lagu:"Jatuh Hati", penyanyi:"Raisa", audio:""},
+    {name:"Rahmat Qadri", role:"Wakil Ketua", usia:17, cita:"Akademi Militer", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Nurfaisa Sahrani Rauf", role:"Sekretaris", usia:17, cita:"Dosen", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muhammad Afgan P. Tamsil", role:"Bendahara", usia:17, cita:"Penyanyi", foto:"foto/afgan.jpeg", lagu:"Putar Waktu", penyanyi:"Mahalini", audio:"lagu/afgan.mp3"},
+
+    {name:"Ardan Djohan Syahputra", role:"The Developer", usia:18, cita:" Robotics Engineer", foto:"", lagu:"Mata Air", penyanyi:"Hindia", audio:"lagu/ardan-2.mp3", lagu2:"The Night", penyanyi2:"Avicii", audio2:"lagu/ardan.mp3"},
+    {name:"A Muh Ridwan Sabian", role:"Anggota", usia:18, cita:"Pengusaha", foto:"", lagu:"Sebuah Kisah Klasik", penyanyi:"Sheila On 7", audio:""},
+    {name:"A. Muhammad Fauzan Kamal", role:"Anggota", usia:17, cita:"Pelayaran", foto:"foto/Fauzan Kamal.jpeg", lagu:"Laksamana Raja Laut", penyanyi:"Snowsky", audio:"lagu/FauzanK.mp3"},
+    {name:"A. Septha Dirgantara", role:"Anggota", usia:16, cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Aldy Ahmad Rani", role:"Anggota", usia:17, cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Andi Rifki Javier Ardevi", role:"Anggota", usia:17, cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Aqilah Thufailah", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Fardhan Aflah Azis", role:"Anggota", usia:17, cita:"Angkatan Militer", foto:"foto/Fardan.jpeg", lagu:"sou favela", penyanyi:"MC Bruninho", audio:"lagu/Fardan.mp3"},
+    {name:"Fitria Ramadhani Rahmat", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Irtizar Ramadhan Irham", role:"Anggota", usia:17, cita:"Pengusaha Sawit", foto:"foto/Irti.jpeg", lagu:"Sang Badut", penyanyi:"Raim Laode", audio:"lagu/Irti.mp3"},
+    {name:"Muh Rafi", role:"Anggota", usia:17, cita:"TNI AD", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muh Zhacky Syahputra", role:"Anggota", usia:17, cita:"Engineer", foto:"", lagu:"Birds Of A Feathers", penyanyi:"Billie Eilish", audio:"lagu/Zacky.mp3"},
+    {name:"Muh. Akmal Alqodri", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muh. Fikri Nuralam", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muh. Rehan Saputra", role:"Anggota", usia:17, cita:"Pelayaran", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muh. Zaky Dwi Kurniawan", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muhammad Akram Anwar", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muhammad Alief", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muhammad Allif Antasari", role:"Anggota", usia:17, cita:"TNI AL", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muhammad Faqih", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muhammad Fauzan", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Muhammad Luthfi Ghani", role:"Anggota", usia:17, cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Nabila Burhan", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Nurul Khumayrah", role:"Anggota", usia:17, cita:"Psikolog", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Rafi Naufal S", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Rafly Zein Al-Karimi", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Sardi", role:"Anggota", usia:18, cita:"Pelayaran", foto:"foto/Sardi.jpeg", lagu:"Jatuh Suka", penyanyi:"Tulus", audio:"lagu/Sardi.mp3"},
+    {name:"St. Sabrina Mutmainnah", role:"Anggota", usia:17, cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Suardi", role:"Anggota", usia:17, cita:"Pemain Sepak Bola", foto:"", lagu:"", penyanyi:"", audio:""},
+    {name:"Syahira Zahrani Putri MS", role:"Anggota", usia:"", cita:"", foto:"", lagu:"", penyanyi:"", audio:""},
+
+  ].map((s,i)=>({...s, id:i}));
+
+  // ---------- JADWAL PIKET ----------
+  const piketSchedule = [
+    {day:"Senin",  names:["Muhammad Akram Anwar","Muh Rafi","Rahmat Qadri","Irtizar Ramadhan Irham","Andi Rifki Javier","Aqilah Thufailah","Nurul Khumayrah"]},
+    {day:"Selasa", names:["Ardan Djohan Syahputra","Nurfaisa Sahrani Rauf","A. Septha Dirgantara","Rafly Zein Al-Karimi","Muhammad Faqih","Rafi Naufal S","Muhammad Fauzan"]},
+    {day:"Rabu",   names:["Muhammad Luthfi Ghani","Nurahmatika Widagdo","Muhammad Alief","Muhammad Afgan Patriatama T","Muh Fikri Nuralam","Muhammad Allif Antasari","Fardan Aflah Azis"]},
+    {day:"Kamis",  names:["Sardi","Suardi","ST.Sabrina Mutmainnah","A Muh Ridwan Sabian","Nabila Burhan","Muh Akmal Alqodri"]},
+    {day:"Jumat",  names:["A. Muhammad Fauzan Kamal","Fitria Ramadhani Rahmat","Muh Rehan Saputra","Muh Zhacky Syahputra","Aldy Ahmad Rani","Syahira Zahrani Putri MS","Muh. Zaky Dwi Kurniawan"]},
+  ];
+  const dayIndexMap = [null,0,1,2,3,4,null]; // getDay(): 0=Minggu..6=Sabtu -> index piket (Sabtu & Minggu diabaikan)
+  const piketGrid = document.getElementById('piketGrid');
+  const todayJs = new Date().getDay();
+  const todayIndex = dayIndexMap[todayJs];
+  piketGrid.innerHTML = piketSchedule.map((d,i)=>`
+    <div class="piket-card${i===todayIndex ? ' today':''}">
+      ${i===todayIndex ? '<span class="today-tag">Hari Ini</span>' : ''}
+      <div class="piket-day">${d.day}</div>
+      <div class="piket-date">Kelompok Piket</div>
+      <ul class="piket-names">${d.names.map(n=>`<li>${n}</li>`).join('')}</ul>
+    </div>
+  `).join('');
+
+  const grid = document.getElementById('grid');
+
+  // Foto: kalau field `foto` diisi (path/URL gambar asli), itu yang dipakai.
+  // Kalau kosong, otomatis pakai avatar ilustrasi (placeholder) dari nama.
+  function photoUrl(name, foto){
+    if (foto) return foto;
+    return `https://api.dicebear.com/9.x/micah/svg?seed=${encodeURIComponent(name || 'siswa')}&backgroundColor=eae0c8`;
+  }
+
+  // ---------- STRUKTUR ORGANISASI ----------
+  const orgWali  = [{name:"Miss Dewi Anggraeni, S.Pd", role:"Wali Kelas", mapel:"Bahasa Inggris Tingkat Lanjut", foto:""}];
+  const orgKetua = students.filter(s=>s.role === 'Ketua Kelas');
+  const orgInti  = students.filter(s=>['Wakil Ketua','Sekretaris','Bendahara'].includes(s.role));
+  const orgDev   = students.filter(s=>s.role === 'The Developer');
+  const anggotaKelas = students.filter(s=>s.role === 'Anggota');
+
+  function displayName(name){
+    return name && name.trim() ? name : '(Belum diisi)';
+  }
+
+  function orgNodeHTML(p, tier1, dataId){
+    return `<div class="org-node${tier1 ? ' tier1':''}" data-id="${dataId}">
+      <div class="org-photo"><img src="${photoUrl(p.name,p.foto)}" alt="Foto ${displayName(p.name)}" loading="lazy"></div>
+      <div class="role">${p.role}</div><div class="name${p.name ? '' : ' name-empty'}">${displayName(p.name)}</div>
+    </div>`;
+  }
+  document.getElementById('org-wali').innerHTML  = orgWali.map(p=>orgNodeHTML(p,true,'wali')).join('');
+  document.getElementById('org-ketua').innerHTML = orgKetua.map(p=>orgNodeHTML(p,true,p.id)).join('');
+  document.getElementById('org-inti').innerHTML  = orgInti.map(p=>orgNodeHTML(p,false,p.id)).join('');
+  document.getElementById('org-dev').innerHTML   = orgDev.map(p=>orgNodeHTML(p,false,p.id)).join('');
+
+  document.getElementById('org-anggota').innerHTML = anggotaKelas.map(s=>`
+    <div class="org-mini" data-id="${s.id}">
+      <div class="org-photo"><img src="${photoUrl(s.name, s.foto)}" alt="Foto ${displayName(s.name)}" loading="lazy"></div>
+      <div class="name${s.name ? '' : ' name-empty'}">${displayName(s.name)}</div>
+    </div>
+  `).join('');
+
+  // ---------- PROFIL SISWA (MODAL) ----------
+  const profileOverlay = document.getElementById('profileOverlay');
+  function openProfile(id){
+    const guru = id === 'wali' ? orgWali[0] : null;
+    const s = guru ? null : students[Number(id)];
+    if(!guru && !s) return;
+    const name = guru ? guru.name : s.name;
+    const roleLabel = guru ? guru.role : s.role;
+    const usia = (!guru && s.usia !== '' && s.usia != null) ? `${s.usia} tahun` : '—';
+    document.getElementById('profilePhoto').src = photoUrl(name, guru ? guru.foto : s.foto);
+    document.getElementById('profilePhoto').alt = `Foto ${displayName(name)}`;
+    document.getElementById('profileName').textContent = displayName(name);
+    document.getElementById('profileRole').textContent = roleLabel;
+    document.getElementById('profileFieldName').textContent = displayName(name);
+    document.getElementById('profileFieldUsia').textContent = usia;
+    if(guru){
+      document.getElementById('profileFieldCitaLabel').textContent = 'Guru Mapel';
+      document.getElementById('profileFieldCita').textContent = guru.mapel;
+    } else {
+      document.getElementById('profileFieldCitaLabel').textContent = 'Cita-cita';
+      document.getElementById('profileFieldCita').textContent = s.cita ? s.cita : '—';
+    }
+    profileOverlay.classList.add('open');
+  }
+  function closeProfile(){ profileOverlay.classList.remove('open'); }
+  document.getElementById('profileClose').addEventListener('click', closeProfile);
+  profileOverlay.addEventListener('click', (e)=>{ if(e.target === profileOverlay) closeProfile(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeProfile(); });
+
+  document.addEventListener('click', (e)=>{
+    if(e.target.closest('.song-btn')) return; // klik tombol play tidak membuka profil
+    const node = e.target.closest('.org-node, .org-mini, .student-card, .song-card');
+    if(!node) return;
+    const id = node.dataset.id;
+    if(id !== undefined && id !== '') openProfile(id);
+  });
+
+  const ARDAN_NAME = "Ardan Djohan Syahputra";
+  function sortPlaylist(list){
+    const ardan = list.filter(s=>s.name === ARDAN_NAME);
+    const rest = list.filter(s=>s.name !== ARDAN_NAME).sort((a,b)=>{
+      if(!a.name && !b.name) return 0;
+      if(!a.name) return 1;
+      if(!b.name) return -1;
+      return a.name.localeCompare(b.name, 'id', {sensitivity:'base'});
+    });
+    return [...ardan, ...rest];
+  }
+
+  function render(list){
+    grid.innerHTML = '';
+    list.forEach(s=>{
+      const card = document.createElement('div');
+      card.className = 'song-card reveal';
+      card.dataset.id = s.id;
+      card.innerHTML = `
+        <div class="song-top">
+          <div class="avatar"><img src="${photoUrl(s.name, s.foto)}" alt="Foto ${displayName(s.name)}" loading="lazy"></div>
+          <div>
+            <div class="student-name${s.name ? '' : ' name-empty'}">${displayName(s.name)}</div>
+          </div>
+        </div>
+        ${[{lagu:s.lagu, penyanyi:s.penyanyi, audio:s.audio}, ...(s.lagu2 !== undefined ? [{lagu:s.lagu2, penyanyi:s.penyanyi2, audio:s.audio2}] : [])].map(sg => `
+        <button class="song-btn" type="button" aria-label="Putar lagu">
+          <span class="song-icon">▶</span>
+          <span class="song-info">
+            <span class="song-title${sg.lagu ? '' : ' empty'}">${sg.lagu ? sg.lagu : 'Lagu belum diisi'}</span>
+            <span class="song-artist">${sg.penyanyi ? sg.penyanyi : '—'}</span>
+          </span>
+        </button>
+        <audio class="song-audio" ${sg.audio ? `src="${sg.audio}"` : ''} preload="none"></audio>
+        `).join('')}
+      `;
+      grid.appendChild(card);
+    });
+    observeReveals();
+  }
+  render(sortPlaylist(students));
+
+  // ---------- PLAYLIST: PLAY / PAUSE (satu lagu aktif dalam satu waktu) ----------
+  let activeAudio = null;
+  function stopActive(){
+    if(!activeAudio) return;
+    activeAudio.pause();
+    const prevCard = activeAudio.closest('.song-card');
+    prevCard.classList.remove('playing');
+    prevCard.querySelector('.song-icon').textContent = '▶';
+    activeAudio = null;
+  }
+  grid.addEventListener('click', (e)=>{
+    const btn = e.target.closest('.song-btn');
+    if(!btn) return;
+    const card = btn.closest('.song-card');
+    const audio = btn.nextElementSibling;
+    const icon = btn.querySelector('.song-icon');
+
+    if(!audio.getAttribute('src')){
+      btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+      return;
+    }
+
+    if(audio === activeAudio){
+      stopActive();
+      return;
+    }
+
+    stopActive();
+    audio.currentTime = 0;
+    audio.play();
+    card.classList.add('playing');
+    icon.textContent = '❚❚';
+    activeAudio = audio;
+
+    audio.addEventListener('ended', ()=>{
+      card.classList.remove('playing');
+      icon.textContent = '▶';
+      if(activeAudio === audio) activeAudio = null;
+    }, { once:true });
+  });
+
+  // ---------- FILTER (cari nama saja, semua siswa digabung) ----------
+  const searchInput = document.getElementById('search');
+  function applyFilters(){
+    const q = searchInput.value.trim().toLowerCase();
+    const filtered = students.filter(s=> s.name.toLowerCase().includes(q));
+    render(sortPlaylist(filtered));
+  }
+  searchInput.addEventListener('input', applyFilters);
+
+  // ---------- KREDIT ----------
+  const creators = [
+    {name:"Ardan Djohan Syahputra", role:"Pengembang & Desain Web", foto:"", desc:"Menyusun struktur, desain, dan seluruh animasi di website ini."},
+  ];
+  document.getElementById('creditGrid').innerHTML = creators.map(c=>`
+    <div class="credit-card">
+      <div class="student-top">
+        <div class="avatar"><img src="${photoUrl(c.name, c.foto)}" alt="Foto ${c.name}" loading="lazy"></div>
+        <div>
+          <div class="student-name">${c.name}</div>
+          <div class="student-role">${c.role}</div>
+        </div>
+      </div>
+      <p class="credit-desc">${c.desc}</p>
+    </div>
+  `).join('');
+
+  // ---------- SCROLL REVEAL ----------
+  function observeReveals(){
+    const els = document.querySelectorAll('.reveal:not(.in)');
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('in');
+          e.target.querySelectorAll('.skill-fill').forEach(f=>{
+            f.style.width = f.dataset.val + '%';
+          });
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold:0.15});
+    els.forEach(el=>io.observe(el));
+  }
+  observeReveals();
+
+</script>
+
+</body>
+</html>
